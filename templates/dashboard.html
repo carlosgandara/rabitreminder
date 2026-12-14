@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}
+<div class="row"><h1>Upcoming</h1><a class="add-reminder" href="/reminders">+ Add reminder</a></div>
+{% include "_notice.html" %}
+{% for r in rows %}
+{% set due=r.due|moment %}
+<article class="reminder {{'urgent' if r.due<=now else ''}}">
+<div class="row"><div><small>{{"Due · " if r.due<=now else ""}}{{"Today" if due.date()==(now|moment).date() else due.strftime("%a, %b %d")}} · {{due.strftime("%I:%M %p").lstrip("0")}}</small>
+<h2>{{r.name}}</h2></div><a href="/reminders?edit={{r.id}}">Edit</a></div>
+<form class="actions" method="post"><input type="hidden" name="token" value="{{csrf_token()}}"><input type="hidden" name="id" value="{{r.id}}"><input type="hidden" name="revision" value="{{r.revision}}">
+<button name="action" value="done">Done</button>
+{% if r.due<=now %}<button name="action" value="snooze" class="light">Snooze 10 min</button>{% endif %}
+<button name="action" value="skip" class="light">Skip</button>
+{% if r.cadence!="never" %}<span>{{r|repeat_label}}</span>{% endif %}
+</form></article>
+{% else %}<section class="hero"><img src="/static/finish-rabbit.png" width="94" alt=""><h2>What do you want to remember?</h2><p>Pick a time and we’ll email you.</p><a href="/reminders" class="add-reminder">Create a reminder</a></section>{% endfor %}
+{% include "_pages.html" %}{% endblock %}

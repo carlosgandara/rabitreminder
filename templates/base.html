@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{csrf_token()}}">
+<title>{{mode or "Rabbit Reminder"}} · Rabbit Reminder</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/static/finish-rabbit.png">
+{% macro fields(action,id=0) %}
+<input type="hidden" name="token" value="{{csrf_token()}}">
+<input type="hidden" name="action" value="{{action}}">
+<input type="hidden" name="id" value="{{id}}">
+{% endmacro %}
+{% block page_styles %}{% endblock %}
+<header><nav{% if g.uid %} data-loading-navigation{% endif %}><a class="brand" href="/"><img src="/static/finish-rabbit.png" width="49" alt="">Rabbit Reminder</a>
+{% if g.uid %}
+{% for route,label in [("home","Dashboard"),("reminders","Reminders"),("history","History"),("accounts.profile","You")] %}
+<a href="{{url_for(route)}}"{% if route=="history" %} data-dashboard-link{% endif %}{% if request.endpoint==route %} aria-current="page"{% endif %}>{{label}}</a>
+{% endfor %}
+{% endif %}</nav></header>
+<main{% if g.uid %} data-private-history data-zone="{{g.user.zone}}"{% endif %}>{% block body %}{% endblock %}</main>
+    {% if g.uid %}
+    <div class="navigation-loading" data-navigation-loading hidden>
+        <div class="navigation-loading-card" role="status">
+            <svg viewBox="0 0 120 112" aria-hidden="true" focusable="false">
+                <g stroke="#392439" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 66Q23 21 60 9q37 12 37 57Z" fill="#554560"/>
+                    <path d="M39 47q4-20 21-23 18 4 21 23-2 17-21 17T39 47Z" fill="#e7e0ed"/>
+                    <path d="M48 43h6m12 0h6m-16 8h8" fill="none"/>
+                    <circle cx="60" cy="76" r="31" fill="#efa991"/>
+                    <circle cx="60" cy="76" r="25" fill="#fff9ed"/>
+                    <path d="M60 55v4m0 34v4M39 76h4m34 0h4" fill="none" stroke-width="2"/>
+                    <path d="M60 76l-8 7" fill="none"/>
+                    <path class="navigation-loading-hand" d="M60 76V61" fill="none" stroke="#a0263f"/>
+                    <circle cx="60" cy="76" r="2" fill="#392439"/>
+                </g>
+            </svg>
+            <span>{{ 'Loading your week…' if awaiting_timezone else 'Grim is checking the clock…' }}</span>
+        </div>
+    </div>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</html>

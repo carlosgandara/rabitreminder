@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>Reminders</h1>{% include "_notice.html" %}
+<section><form method="post">
+{{fields("edit" if edit else "create",edit.id if edit else 0)}}
+{% if edit %}<input type="hidden" name="revision" value="{{edit.revision}}">{% endif %}
+<label>What?<input name="name" maxlength="100" placeholder="Call Mom" value="{{edit.name if edit else ''}}" required></label>
+<label>When?<input type="datetime-local" name="when" required min="{{(now|moment).strftime('%Y-%m-%dT%H:%M')}}" value="{{((edit.due if edit and edit.due>now else now+3600000)|moment).strftime('%Y-%m-%dT%H:%M')}}"></label>
+<label>Repeat<select id="cadence" name="cadence">{% for option in ['never','daily','weekly','monthly','yearly','custom'] %}<option value="{{option}}" {% if edit and edit.cadence==option %}selected{% endif %}>{{option|capitalize}}</option>{% endfor %}</select></label>
+<label id="interval">Every how many days?<input type="number" min="1" max="3650" name="days" value="{{edit.days if edit else 3}}"></label>
+<button>{{"Save and activate" if edit else "Save reminder"}}</button> {% if edit %}<a href="/reminders">Cancel</a>{% endif %}
+</form></section>
+{% for r in rows %}
+<article><h2>{{r.name}}</h2><p>{{r.state|capitalize}} · {{(r.due|moment).strftime("%b %d, %Y · %I:%M %p")}} · {{r|repeat_label if r.cadence!='never' else 'Once'}}</p>
+<div class="actions"><a href="?edit={{r.id}}">Edit</a>
+{% if r.state!="finished" %}<form method="post">{{fields("resume" if r.state=="paused" else "pause",r.id)}}<input type="hidden" name="revision" value="{{r.revision}}"><button class="light">{{"Resume" if r.state=="paused" else "Pause"}}</button></form>{% endif %}
+<details><summary>Delete</summary><form method="post">{{fields("delete",r.id)}}<input type="hidden" name="revision" value="{{r.revision}}"><p>Delete this reminder and its history?</p><button name="confirm" value="yes">Delete permanently</button></form></details></div></article>
+{% endfor %}{% include "_pages.html" %}{% endblock %}

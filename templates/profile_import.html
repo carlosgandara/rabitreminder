@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="container rabbit-account profile-page" data-private-history>
+    <h1>Import Database</h1>
+    <p>Choose a Rabbit Reminder SQLite export to bring in its reminders and history. Existing schedules stay unchanged. Recovered active reminders start paused.</p>
+    <form id="tracker-import" class="account-form" method="post" enctype="multipart/form-data"
+          action="{{ url_for('backups.restore') }}" data-backup-url="{{ url_for('backups.before_import') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="tracker-snapshot">SQLite export file</label>
+        <input id="tracker-snapshot" name="snapshot" type="file" accept=".db,.sqlite,.sqlite3,application/vnd.sqlite3" required>
+        <button type="submit" class="countdown-start" id="preview-tracker">Preview Import</button>
+    </form>
+    <p id="import-status" class="account-message" role="status" hidden></p>
+    <section id="import-review" class="profile-delete" aria-labelledby="import-review-heading" hidden>
+        <h2 id="import-review-heading" tabindex="-1">Review import</h2>
+        <p id="import-summary"></p>
+        <div id="import-replacement" hidden>
+            <p><strong>Matching dates will be replaced.</strong> Logs outside those dates will stay. The next step downloads a backup of your current data.</p>
+            <p id="import-matching-dates"></p>
+        </div>
+        <button type="button" class="countdown-start" id="apply-import">Import Database</button>
+        <div id="import-final-confirmation" hidden>
+            <h3 id="import-final-heading" tabindex="-1">Confirm replacement</h3>
+            <p>Check that your backup file is saved. Then confirm to permanently replace the logs on the dates shown above.</p>
+            <a id="import-backup-link" download="rabbit-reminder-before-import.db">Download Backup Again</a>
+            <div class="import-final-actions">
+                <button id="confirm-import-replacement" class="countdown-start danger-button" type="button">Confirm and Replace</button>
+                <button id="cancel-import-replacement" class="change-color" type="button">Cancel</button>
+            </div>
+        </div>
+    </section>
+    <noscript><p>Enable JavaScript to preview an import and confirm any replacements.</p></noscript>
+    <div class="account-links"><a href="{{ url_for('accounts.profile') }}">Back to You</a></div>
+</div>
+<script src="{{ url_for('static', filename='js/profile-import.js', v=2) }}" defer></script>
+{% endblock %}

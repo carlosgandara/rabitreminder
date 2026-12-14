@@ -1,0 +1,3 @@
+<p>{{g.user.zone}}</p>
+{% if not config.MAIL_ENABLED %}<p role="alert">Email delivery is off. Reminders are available here only.</p>{% endif %}
+{% set notice=session.pop("notice",none) %}{% if notice %}<p class="notice" role="status">{{notice}}</p>{% endif %}

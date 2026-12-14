@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="container rabbit-account" id="neon-signup-preview" data-auth-url="{{ neon_auth_url }}" data-mode="{{ neon_mode }}">
+    <h1>{{ {'preview': 'Neon Auth preview', 'link': 'Link Google Account', 'signin': 'Continue with Google', 'signup': 'Create account with Google'}[neon_mode] }}</h1>
+    {% if neon_mode == 'signin' %}<p>Choose the Google account you used to register.</p>{% endif %}
+    {% if neon_mode == 'signup' %}
+    <form id="google-signup-policy" class="account-form" method="post" hidden>
+        <h2>Finish setting up your account</h2>
+        <label for="google-tracker-password">Create a Rabbit Reminder password</label>
+        <p id="google-password-help">Choose a password for Rabbit Reminder. You’ll use it to confirm changes like deleting your account.</p>
+        <input id="google-tracker-password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="google-password-help" required>
+        <input type="hidden" name="terms_version" value="{{ terms_version }}">
+        <input type="hidden" name="privacy_version" value="{{ privacy_version }}">
+        <label class="policy-checkbox"><input type="checkbox" name="age_confirmed" value="1" required><span>I am 18 or older.</span></label>
+        <label class="policy-checkbox"><input type="checkbox" name="policy_agreed" value="1" required><span>I agree to the Terms of Service and acknowledge the Privacy Policy.</span></label>
+        <div class="policy-links"><a href="{{ url_for('auth.terms') }}" target="_blank" rel="noopener">Terms of Service</a><a href="{{ url_for('auth.privacy') }}" target="_blank" rel="noopener">Privacy Policy</a></div>
+        <button class="countdown-start" type="submit">Create Rabbit Reminder Account</button>
+    </form>
+    {% endif %}
+    <button class="google-auth-button" id="google-auth-button" type="button" disabled><img src="{{ url_for('static', filename='google-g.svg') }}" width="18" height="18" alt="">Continue with Google</button>
+    {% if neon_mode == 'signin' %}
+    <form id="google-signup-recovery" action="{{ url_for('auth.neon_account', mode='signup') }}" hidden>
+        <button class="google-auth-button" type="submit"><img src="{{ url_for('static', filename='google-g.svg') }}" width="18" height="18" alt="">Create account with Google</button>
+    </form>
+    {% endif %}
+    <p id="neon-auth-message" class="account-message" role="status" hidden></p>
+</div>
+<script type="module" src="{{ url_for('static', filename='js/neon-signup.bundle.js', v=4) }}"></script>
+{% endblock %}

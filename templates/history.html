@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<h1>History</h1><p>{{g.user.zone}}</p>
+{% for r in rows %}<article class="row"><div><h2>{{r.name}}</h2><small>{{(r.occurred|moment).strftime("%b %d, %Y · %I:%M %p")}}</small></div><b>{{r.outcome}}</b></article>
+{% else %}<section>Completed, skipped and missed reminders will appear here.</section>{% endfor %}
+{% include "_pages.html" %}{% endblock %}
